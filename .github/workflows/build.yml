@@ -11,6 +11,15 @@ jobs:
           ls -la
           ls *.zip || { echo "No zip file found in the repository"; exit 1; }
           for f in *.zip; do unzip -q "$f"; done
+      - name: Add private keys (from repository secrets)
+        env:
+          GK: ${{ secrets.GEMINI_KEY }}
+          GQ: ${{ secrets.GROQ_KEY }}
+          FK: ${{ secrets.FISH_KEY }}
+          FV: ${{ secrets.FISH_VOICE_ID }}
+        run: |
+          D=$(dirname "$(find . -name settings.gradle.kts | head -1)")
+          printf "window.JARVIS_KEYS={gemini:'%s',groq:'%s',fish:'%s',voice:'%s'};" "$GK" "$GQ" "$FK" "$FV" > "$D/app/src/main/assets/keys.js"
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
@@ -29,3 +38,4 @@ jobs:
         with:
           name: jarvis-apk
           path: out/app-debug.apk
+          
