@@ -6,7 +6,11 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - run: unzip -q jarvis-android.zip
+      - name: Unzip the app
+        run: |
+          ls -la
+          ls *.zip || { echo "No zip file found in the repository"; exit 1; }
+          for f in *.zip; do unzip -q "$f"; done
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
@@ -14,8 +18,14 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: "8.9"
-      - run: cd jarvis && gradle assembleDebug
+      - name: Build
+        run: |
+          D=$(dirname "$(find . -name settings.gradle.kts | head -1)")
+          cd "$D"
+          gradle assembleDebug
+          mkdir -p "$GITHUB_WORKSPACE/out"
+          cp app/build/outputs/apk/debug/app-debug.apk "$GITHUB_WORKSPACE/out/"
       - uses: actions/upload-artifact@v4
         with:
           name: jarvis-apk
-          path: jarvis/app/build/outputs/apk/debug/app-debug.apk
+          path: out/app-debug.apk
